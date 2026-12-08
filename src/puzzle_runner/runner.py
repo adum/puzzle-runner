@@ -249,6 +249,11 @@ class Runner:
             self._download_full_levels()
         self._update_status(phase="ensuring_solver_wrapper")
         self._ensure_solver_wrapper()
+        if self.config.solver_memory_limit_mib:
+            _limit_solver_memory(
+                self.workspace / self.config.solver_wrapper,
+                self.config.solver_memory_limit_mib,
+            )
         self._default_solver_baseline = _default_solver_signature(
             self.workspace,
             self.config.solver_wrapper,
@@ -1448,6 +1453,18 @@ def _agent_output_file_size(stdout_path: Path, stderr_path: Path) -> int:
 
 def _is_git_workspace(workspace: Path) -> bool:
     return (workspace / ".git").exists()
+
+
+def _limit_solver_memory(wrapper: Path, limit_mib: int) -> None:
+    content = wrapper.read_text(encoding="utf-8")
+    shebang, _, body = content.partition("\n")
+    if shebang not in {"#!/bin/sh", "#!/usr/bin/env sh", "#!/bin/bash", "#!/usr/bin/env bash"}:
+        raise RunnerError(f"solver_memory_limit_mib requires a sh or bash solver wrapper: {wrapper}")
+    # Set both limits so every solver launched by this wrapper inherits the cap.
+    wrapper.write_text(
+        f'{shebang}\nulimit -v {limit_mib * 1024} || exit 1\n{body}',
+        encoding="utf-8",
+    )
 
 
 def _default_solver_signature(

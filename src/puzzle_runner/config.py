@@ -49,6 +49,7 @@ class RunnerConfig:
     status_dir: Path
     results_path: Path
     solver_wrapper: str
+    solver_memory_limit_mib: int
     evaluation_script: str
     evaluation_timeout_seconds: int
     evaluation_process_timeout_seconds: int
@@ -104,6 +105,7 @@ def load_config(path: str, *, run_id: str | None = None) -> RunnerConfig:
         status_dir=status_dir,
         results_path=_path(base_dir, raw, "results_path"),
         solver_wrapper=_str(raw, "solver_wrapper", "run_solver"),
+        solver_memory_limit_mib=_non_negative_int(raw, "solver_memory_limit_mib", 0),
         evaluation_script=_str(raw, "evaluation_script", "evaluate_full.py"),
         evaluation_timeout_seconds=_positive_int(raw, "evaluation_timeout_seconds", 600),
         evaluation_process_timeout_seconds=_non_negative_int(raw, "evaluation_process_timeout_seconds", 0),
