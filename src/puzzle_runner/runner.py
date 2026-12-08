@@ -1017,6 +1017,7 @@ exec python3 ./coil_solver.py
             agent_error_retryable = bool(
                 agent_error_detail is not None and agent_error_detail.get("retryable")
             )
+            quota_reset_delay = (agent_error_detail or {}).get("quota_reset_delay_seconds")
             generic_provider_invalid_request = bool(
                 agent_error_detail is not None
                 and _is_generic_provider_invalid_request(agent_error_detail)
@@ -1026,24 +1027,36 @@ exec python3 ./coil_solver.py
                 if not generic_provider_invalid_request:
                     return result
 
-            if not generic_provider_invalid_request and not _agent_result_is_retryable(result):
-                return result
+            waiting_for_quota = quota_reset_delay is not None and not result.timed_out
+            if waiting_for_quota:
+                sleep_seconds = quota_reset_delay
+                remaining_retry_seconds = (
+                    max(retry_deadline - time.monotonic(), 0) if retry_deadline is not None else None
+                )
+            else:
+                if not generic_provider_invalid_request and not _agent_result_is_retryable(result):
+                    return result
 
-            retry_limit = self.config.agent_failure_retry_limit_seconds
-            if retry_limit <= 0:
-                return result
+                retry_limit = self.config.agent_failure_retry_limit_seconds
+                if retry_limit <= 0:
+                    return result
 
-            if retry_deadline is None:
-                retry_deadline = time.monotonic() + retry_limit
+                if retry_deadline is None:
+                    retry_deadline = time.monotonic() + retry_limit
 
-            remaining = retry_deadline - time.monotonic()
-            if remaining <= 0:
-                return result
+                remaining = retry_deadline - time.monotonic()
+                if remaining <= 0:
+                    return result
 
-            if generic_provider_invalid_request:
-                retried_generic_provider_invalid_request = True
+                if generic_provider_invalid_request:
+                    retried_generic_provider_invalid_request = True
 
-            sleep_seconds = min(retry_delay, remaining)
+                sleep_seconds = min(retry_delay, remaining)
+                remaining_retry_seconds = remaining - sleep_seconds
+                retry_delay *= 2
+
+            if remaining_retry_seconds is not None:
+                remaining_retry_seconds = round(remaining_retry_seconds, 2)
             total_retry_count = int(self._status.get("agent_total_retry_count") or 0) + 1
             self._event(
                 "agent_retry_scheduled",
@@ -1051,7 +1064,7 @@ exec python3 ./coil_solver.py
                 attempt=attempt,
                 total_retry_count=total_retry_count,
                 delay_seconds=sleep_seconds,
-                remaining_retry_seconds=max(remaining - sleep_seconds, 0),
+                remaining_retry_seconds=remaining_retry_seconds,
             )
             self._update_status(
                 phase="agent_retry_wait",
@@ -1060,11 +1073,12 @@ exec python3 ./coil_solver.py
                 last_agent_timeout_reason=result.timeout_reason,
                 agent_retry_delay_seconds=round(sleep_seconds, 2),
                 agent_total_retry_count=total_retry_count,
-                agent_retry_remaining_seconds=round(max(remaining - sleep_seconds, 0), 2),
+                agent_retry_remaining_seconds=remaining_retry_seconds,
             )
             time.sleep(sleep_seconds)
+            if waiting_for_quota and retry_deadline is not None:
+                retry_deadline += sleep_seconds
             attempt += 1
-            retry_delay *= 2
 
     def _agent_stdout_line_callback(
         self,
@@ -1677,7 +1691,7 @@ def _agent_error_detail(config: RunnerConfig, stdout_path: Path, stderr_path: Pa
         for line in _tail_file_text(stderr_path).splitlines():
             if re.match(r"^AGY_ERROR(?:[:\s]|$)", line):
                 message = line.removeprefix("AGY_ERROR").lstrip(": ")
-                return _agent_error_payload("Antigravity CLI", message, None, None)
+                return _antigravity_error_payload(message)
     agent_stream_format = _agent_stream_format(config)
     if agent_stream_format == "claude-stream-json":
         return _claude_stdout_error_detail(stdout_path)
@@ -1686,6 +1700,32 @@ def _agent_error_detail(config: RunnerConfig, stdout_path: Path, stderr_path: Pa
     if agent_stream_format == "opencode-json":
         return _opencode_stdout_error_detail(stdout_path)
     return None
+
+
+def _antigravity_error_payload(message: str) -> dict:
+    try:
+        diagnostic = json.loads(message)
+    except json.JSONDecodeError:
+        diagnostic = None
+    if not isinstance(diagnostic, dict):
+        return _agent_error_payload("Antigravity CLI", message, None, None)
+
+    status = _int_from_value(diagnostic.get("error_code"))
+    detail = _agent_error_payload("Antigravity CLI", message, status, None)
+    short_error = diagnostic.get("short_error")
+    if (
+        status == 429
+        and diagnostic.get("status") == "RESOURCE_EXHAUSTED"
+        and isinstance(short_error, str)
+    ):
+        reset = re.search(
+            r"\bResets in\s+(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?(?=\.|\s*$)",
+            short_error,
+        )
+        if reset and any(reset.groups()):
+            hours, minutes, seconds = (int(value or "0") for value in reset.groups())
+            detail["quota_reset_delay_seconds"] = max(hours * 3600 + minutes * 60 + seconds, 1)
+    return detail
 
 
 def _agent_error_stop_reason(detail: dict) -> str:

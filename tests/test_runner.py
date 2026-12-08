@@ -1163,6 +1163,60 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(second_attempt_exists)
         self.assertIn("agent_retry_scheduled", events_text)
 
+    def test_antigravity_waits_for_quota_reset_beyond_retry_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            config_path = Path(__file__).resolve().parents[1] / "config.gemini.example.toml"
+            config = dataclasses.replace(
+                load_config(str(config_path), run_id="test-run"),
+                agent_failure_retry_limit_seconds=900,
+                worktree_root=root / "worktrees",
+                log_root=root / "logs",
+                status_dir=root / "current",
+            )
+            runner = Runner(config)
+            round_dir = runner.log_dir / "round-001"
+            round_dir.mkdir(parents=True)
+            retry_status = []
+
+            def run_agent(command, *, stdout_path, stderr_path, **kwargs):
+                stdout_path.write_text("", encoding="utf-8")
+                first_attempt = not retry_status
+                diagnostic = {
+                    "short_error": "RESOURCE_EXHAUSTED (code 429): Individual quota reached. Resets in 1h45m29s.",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "error_code": 429,
+                    "retryable": True,
+                }
+                stderr_path.write_text(
+                    "AGY_ERROR: " + json.dumps(diagnostic) + "\n" if first_attempt else "",
+                    encoding="utf-8",
+                )
+                return CommandResult(
+                    argv=command,
+                    cwd=runner.workspace,
+                    returncode=1 if first_attempt else 0,
+                    elapsed_seconds=0.1,
+                    timed_out=False,
+                    timeout_reason=None,
+                    stdout_path=stdout_path,
+                    stderr_path=stderr_path,
+                )
+
+            def record_wait(seconds):
+                retry_status.append(json.loads(runner.status_json_path.read_text(encoding="utf-8")))
+
+            with mock.patch("puzzle_runner.runner.run_streamed", side_effect=run_agent) as run:
+                with mock.patch("puzzle_runner.runner.time.sleep", side_effect=record_wait) as sleep:
+                    result = runner._run_agent(1, round_dir, "test prompt")
+
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(run.call_count, 2)
+            sleep.assert_called_once_with(6329)
+            self.assertEqual(retry_status[0]["phase"], "agent_retry_wait")
+            self.assertEqual(retry_status[0]["agent_retry_delay_seconds"], 6329)
+            self.assertEqual(run.call_args.kwargs["stdin_text"], "test prompt")
+
     def test_auth_preflight_problem_stops_before_agent(self) -> None:
         class AuthMissingRunner(Runner):
             def _prepare_workspace(self) -> None:

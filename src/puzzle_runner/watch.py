@@ -1809,7 +1809,10 @@ def _retry_countdown(status: dict[str, Any]) -> str:
     extras = []
     if next_attempt is not None:
         extras.append(f"next attempt {next_attempt}")
-    if budget_left > 0:
+    last_error = status.get("last_agent_error")
+    if isinstance(last_error, dict) and last_error.get("quota_reset_delay_seconds") is not None:
+        extras.append("quota reset")
+    elif budget_left > 0:
         extras.append(f"budget {_duration(budget_left)}")
     if extras:
         detail = f"{detail} ({', '.join(extras)})"
