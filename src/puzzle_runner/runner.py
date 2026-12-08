@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -672,14 +673,59 @@ class Runner:
             raise RunnerError("download_full_levels is true but download_full_levels.sh is missing")
 
         password = self._get_full_eval_password()
+        source = script.read_text(encoding="utf-8")
+        # Keep the benchmark's split and encryption logic, and leave custom installers alone.
+        url = re.search(r'^DATA_URL="(https://[^"\s$]+)"$', source, re.MULTILINE)
+        download = 'curl -L "${DATA_URL}" -o "${archive_path}" < /dev/null'
+        with tempfile.TemporaryDirectory() as script_dir:
+            command = ["bash", "./download_full_levels.sh"]
+            if url is not None and source.splitlines().count(download) == 1:
+                archive = self._cached_level_pack(url.group(1))
+                installer = Path(script_dir) / script.name
+                cached_source = source.replace(download, 'archive_path="$1"', 1).replace(
+                    'echo "Fetching full level pack from ${DATA_URL}"',
+                    'echo "Installing full level pack from local cache"',
+                    1,
+                )
+                installer.write_text(
+                    cached_source, encoding="utf-8"
+                )
+                command = ["bash", str(installer), str(archive)]
+            self._run_setup_command(
+                command,
+                "download-full-levels",
+                cwd=self.workspace,
+                stdin_text=f"{password}\n{password}\n",
+                timeout_seconds=1800,
+            )
 
-        self._run_setup_command(
-            ["bash", "./download_full_levels.sh"],
-            "download-full-levels",
-            cwd=self.workspace,
-            stdin_text=f"{password}\n{password}\n",
-            timeout_seconds=1800,
-        )
+    def _cached_level_pack(self, url: str) -> Path:
+        cache_dir = self.config.log_root.parent / "level-cache"
+        cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        key = hashlib.sha256(url.encode("utf-8")).hexdigest()
+        archive = cache_dir / f"{key}.zip"
+        if zipfile.is_zipfile(archive):
+            self._event("level_pack_cache_hit", archive=archive)
+            return archive
+
+        with tempfile.TemporaryDirectory(dir=cache_dir) as download_dir:
+            pending = Path(download_dir) / "boards.zip"
+            self._run_setup_command(
+                ["curl", "--fail", "--location", "--output", str(pending), url],
+                "fetch-level-pack",
+                timeout_seconds=1800,
+            )
+            try:
+                with zipfile.ZipFile(pending) as pack:
+                    bad_entry = pack.testzip()
+            except zipfile.BadZipFile as exc:
+                raise RunnerError("downloaded level pack is not a valid ZIP") from exc
+            if bad_entry is not None:
+                raise RunnerError(f"downloaded level pack has a corrupt entry: {bad_entry}")
+            pending.chmod(0o600)
+            pending.replace(archive)
+        self._event("level_pack_cached", archive=archive)
+        return archive
 
     def _ensure_solver_wrapper(self) -> None:
         wrapper = self.workspace / self.config.solver_wrapper

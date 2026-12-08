@@ -21,6 +21,8 @@ Fresh git workspaces are checked out with `core.autocrlf=false` and LF endings b
 
 Fresh cloned runs generate an ephemeral password for `download_full_levels.sh` and `evaluate_full.py`. Set `COIL_FULL_PASSWORD` only when using an existing encrypted level archive.
 
+The standard CoilBench installer reuses its downloaded level ZIP across runs. The default cache is `.puzzle-runs/level-cache/`, alongside the log directory. Each workspace still gets its own public levels and encrypted private archive. Delete the cache to force a fresh download.
+
 Each evaluation uses a private temporary directory inside its round's log directory,
 passed through `TMPDIR`, `TMP`, and `TEMP`. This prevents macOS's scheduled
 temporary-file cleanup from deleting extracted levels with old archive timestamps.
