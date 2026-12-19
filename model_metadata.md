@@ -72,6 +72,7 @@ This table normalizes runner and provider prefixes from `final_results.md` to th
 | DeepSeek | DeepSeek V4 Pro | April 24, 2026 | China | true |
 | DeepSeek | DeepSeek V4 Flash 0731 | July 31, 2026 | China | true |
 | DeepSeek | DeepSeek V4.1 Flash 1017 | October 17, 2026 | China | true |
+| DeepSeek | DeepSeek V4.1 Flash 1214 | December 14, 2026 | China | true |
 
 ## Notes
 
@@ -129,6 +130,7 @@ This table normalizes runner and provider prefixes from `final_results.md` to th
 - Space Bunny Alpha: [OpenRouter release listing](https://openrouter.ai/stealth/space-bunny-alpha), [MiniMax identity confirmation](https://www.minimax.io/blog/minimax-m31f). September 23 preview release; MiniMax confirms it was an early M3.1 Flash version. No public weights for this preview.
 - MiniMax M3.1 Flash: [October 19 public launch](https://www.minimax.io/blog/minimax-m31f), [official downloadable weights](https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash). The final release is reported separately from Space Bunny Alpha; its weights were verified public on November 16.
 - DeepSeek V4.1 Flash 1017: [OpenRouter snapshot date](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017), [official MIT-licensed weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017). October 17 public snapshot, with downloadable model weights.
+- [OpenRouter](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) lists DeepSeek V4.1 Flash 1214 as released on December 14, 2026. DeepSeek published the [model weights under the MIT license](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214).
 
 - Claude Opus 5.5: [Anthropic launch announcement](https://www.anthropic.com/claude-opus-5-5). Uses the September 22 public launch date; hosted access, not public model weights.
 - GLM-5.3: [Z.AI launch announcement](https://z.ai/blog/glm-5.3), [official model weights](https://huggingface.co/zai-org/GLM-5.3). Uses the August 14 first public release, rather than OpenRouter's August 18 listing. Open weights are available now under the GLM-5.3 license; their release followed the initial hosted launch.
