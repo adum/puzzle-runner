@@ -14,6 +14,8 @@ Run `20261118-102102-opencode-openrouter-tencent-hy4` was recovered after the ru
 
 Gemini 4 Carbon (High) solved all 1208 levels in continuation run `20261119-224054-gemini-4-carbon-high`. It started from the solver checkpoint saved by `20261119-110755-gemini-4-carbon-high`, which reached level 1154 before an agent idle timeout. The table's run statistics are for the continuation.
 
+Run `20261219-102657-opencode-openrouter-mistralai-mistral-5-flash` was interrupted during round 2. Round 1 scored 194. Round 2 resumed at level 174 and passed every level through 264. The log ends during level 265 with no verdict. The score of 264 is a lower bound from the partial evaluation. Wall time is approximate, based on the last evaluation log entry. Usage and code totals include both rounds.
+
 | Run ID | Agent | Harness | Effort | Best Score | Best Round | Rounds | Stop Reason | Timeout | Wall Time | Agent Chars | Code Lines Added | OpenRouter Calls | OpenRouter Cost | OpenRouter Tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 20260430-102443-codex-5-3 | codex-5.3 | codex | xhigh | 171 | 6 | 9 | stale_limit | 600s | 18h 30m | 9176760 | 442 |  |  |  |
@@ -124,3 +126,4 @@ Gemini 4 Carbon (High) solved all 1208 levels in continuation run `20261119-2240
 | 20261119-224054-gemini-4-carbon-high | gemini-4-carbon-high | antigravity | high | 1208 | 1 | 1 | all_levels_solved | 600s | 2h 40m | 289558 | 670 |  |  |  |
 | 20261120-124519-opencode-openrouter-qwen-qwen4-max | opencode-openrouter-qwen-qwen4-max | opencode | high | 363 | 3 | 6 | stale_limit | 600s | 26h 15m | 74820 | 5480 | 965 | $49.111375 | 154348736 |
 | 20261217-110842-opencode-openrouter-deepseek-deepseek-v4-1-flash-1214 | opencode-openrouter-deepseek-deepseek-v4.1-flash-1214 | opencode | high | 993 | 13 | 16 | stale_limit | 600s | 46h 59m | 12968 | 2810 | 3274 | $10.673498 | 740626749 |
+| 20261219-102657-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 264 | 2 | 2 | interrupted | 600s | 9h 57m | 20200 | 1063 | 372 | $0.581464 | 49863677 |
