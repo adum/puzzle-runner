@@ -127,3 +127,4 @@ Run `20261219-102657-opencode-openrouter-mistralai-mistral-5-flash` was interrup
 | 20261120-124519-opencode-openrouter-qwen-qwen4-max | opencode-openrouter-qwen-qwen4-max | opencode | high | 363 | 3 | 6 | stale_limit | 600s | 26h 15m | 74820 | 5480 | 965 | $49.111375 | 154348736 |
 | 20261217-110842-opencode-openrouter-deepseek-deepseek-v4-1-flash-1214 | opencode-openrouter-deepseek-deepseek-v4.1-flash-1214 | opencode | high | 993 | 13 | 16 | stale_limit | 600s | 46h 59m | 12968 | 2810 | 3274 | $10.673498 | 740626749 |
 | 20261219-102657-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 264 | 2 | 2 | interrupted | 600s | 9h 57m | 20200 | 1063 | 372 | $0.581464 | 49863677 |
+| 20261220-102525-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 287 | 1 | 4 | stale_limit | 600s | 36h 32m | 28760 | 1452 | 1094 | $1.697219 | 142776928 |
