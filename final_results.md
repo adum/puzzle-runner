@@ -16,6 +16,8 @@ Gemini 4 Carbon (High) solved all 1208 levels in continuation run `20261119-2240
 
 Run `20261219-102657-opencode-openrouter-mistralai-mistral-5-flash` was interrupted during round 2. Round 1 scored 194. Round 2 resumed at level 174 and passed every level through 264. The log ends during level 265 with no verdict. The score of 264 is a lower bound from the partial evaluation. Wall time is approximate, based on the last evaluation log entry. Usage and code totals include both rounds.
 
+Run `20261222-085541-opencode-openrouter-minimax-minimax-m4` scored 262 in round 1. During round 2, OpenCode timed out resolving `openrouter.ai`. After five retries, the runner evaluated the saved solver and recorded 317. The solver found no solution for level 318. The run ended with `agent_error` while the score was still improving.
+
 | Run ID | Agent | Harness | Effort | Best Score | Best Round | Rounds | Stop Reason | Timeout | Wall Time | Agent Chars | Code Lines Added | OpenRouter Calls | OpenRouter Cost | OpenRouter Tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 20260430-102443-codex-5-3 | codex-5.3 | codex | xhigh | 171 | 6 | 9 | stale_limit | 600s | 18h 30m | 9176760 | 442 |  |  |  |
@@ -128,3 +130,4 @@ Run `20261219-102657-opencode-openrouter-mistralai-mistral-5-flash` was interrup
 | 20261217-110842-opencode-openrouter-deepseek-deepseek-v4-1-flash-1214 | opencode-openrouter-deepseek-deepseek-v4.1-flash-1214 | opencode | high | 993 | 13 | 16 | stale_limit | 600s | 46h 59m | 12968 | 2810 | 3274 | $10.673498 | 740626749 |
 | 20261219-102657-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 264 | 2 | 2 | interrupted | 600s | 9h 57m | 20200 | 1063 | 372 | $0.581464 | 49863677 |
 | 20261220-102525-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 287 | 1 | 4 | stale_limit | 600s | 36h 32m | 28760 | 1452 | 1094 | $1.697219 | 142776928 |
+| 20261222-085541-opencode-openrouter-minimax-minimax-m4 | opencode-openrouter-minimax-minimax-m4 | opencode | high | 317 | 2 | 2 | agent_error | 600s | 12h 32m | 3015 | 1599 | 323 | $5.208140 | 56850026 |

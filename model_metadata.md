@@ -1,6 +1,6 @@
 # Model Metadata
 
-Last researched: December 20, 2026.
+Last researched: December 23, 2026.
 
 This table normalizes runner and provider prefixes from `final_results.md` to the underlying public model. Origins are mapped by the model developer's home country or region: America, China, Europe, or Japan.
 
@@ -59,6 +59,7 @@ This table normalizes runner and provider prefixes from `final_results.md` to th
 | MiniMax | MiniMax M3 | May 31, 2026 | China | true |
 | MiniMax | Space Bunny Alpha | September 23, 2026 | China | false |
 | MiniMax | MiniMax M3.1 Flash | October 19, 2026 | China | true |
+| MiniMax | MiniMax M4 | December 3, 2026 | China | false |
 | Mistral | Mistral Medium 3.1 | August 12, 2025 | Europe | false |
 | Mistral | Mistral Medium 3.5 | April 29, 2026 | Europe | true |
 | Mistral | Mistral 5 Flash | December 17, 2026 | Europe | true |
@@ -130,6 +131,7 @@ This table normalizes runner and provider prefixes from `final_results.md` to th
 
 - Gemini 4 Argon: [Google public availability announcement](https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-argon/). October 13 public launch; hosted model without public weights. Low and medium effort runs normalize to the same model version.
 - Space Bunny Alpha: [OpenRouter release listing](https://openrouter.ai/stealth/space-bunny-alpha), [MiniMax identity confirmation](https://www.minimax.io/blog/minimax-m31f). September 23 preview release; MiniMax confirms it was an early M3.1 Flash version. No public weights for this preview.
+- [OpenRouter](https://openrouter.ai/minimax/minimax-m4) lists MiniMax M4 as released on December 3, 2026. As of December 23, [MiniMax's documentation](https://platform.minimax.io/docs/guides/text-generation) says the weights will follow the API release, so the table records open weights as false.
 - MiniMax M3.1 Flash: [October 19 public launch](https://www.minimax.io/blog/minimax-m31f), [official downloadable weights](https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash). The final release is reported separately from Space Bunny Alpha; its weights were verified public on November 16.
 - DeepSeek V4.1 Flash 1017: [OpenRouter snapshot date](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017), [official MIT-licensed weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017). October 17 public snapshot, with downloadable model weights.
 - [OpenRouter](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) lists DeepSeek V4.1 Flash 1214 as released on December 14, 2026. DeepSeek published the [model weights under the MIT license](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214).
