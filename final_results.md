@@ -131,3 +131,4 @@ Run `20261222-085541-opencode-openrouter-minimax-minimax-m4` scored 262 in round
 | 20261219-102657-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 264 | 2 | 2 | interrupted | 600s | 9h 57m | 20200 | 1063 | 372 | $0.581464 | 49863677 |
 | 20261220-102525-opencode-openrouter-mistralai-mistral-5-flash | opencode-openrouter-mistralai-mistral-5-flash | opencode | high | 287 | 1 | 4 | stale_limit | 600s | 36h 32m | 28760 | 1452 | 1094 | $1.697219 | 142776928 |
 | 20261222-085541-opencode-openrouter-minimax-minimax-m4 | opencode-openrouter-minimax-minimax-m4 | opencode | high | 317 | 2 | 2 | agent_error | 600s | 12h 32m | 3015 | 1599 | 323 | $5.208140 | 56850026 |
+| 20261223-123541-opencode-openrouter-minimax-minimax-m4 | opencode-openrouter-minimax-minimax-m4 | opencode | high | 363 | 6 | 9 | stale_limit | 600s | 2d 1h | 23845 | 4590 | 1395 | $17.807535 | 196875072 |
